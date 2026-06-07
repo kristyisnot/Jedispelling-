@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Jedi Academy — Parent Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#000a1a;font-family:'Exo 2',sans-serif;color:#e8f4ff;min-height:100vh;}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s infinite;}
+@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:24px 16px;}
+.title{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:#ffe81f;text-shadow:0 0 20px rgba(255,232,31,.4);letter-spacing:2px;}
+.subtitle{font-size:12px;color:#7fb3d3;letter-spacing:3px;text-transform:uppercase;margin-bottom:24px;margin-top:4px;}
+
+/* LOGIN */
+#loginScreen{max-width:360px;margin:80px auto;text-align:center;}
+.login-box{background:rgba(0,20,50,.9);border:2px solid #1a4a7a;border-radius:20px;padding:36px 28px;}
+.login-box .big{font-size:52px;margin-bottom:16px;}
+.login-box h2{font-family:'Orbitron',monospace;color:#ffe81f;font-size:16px;margin-bottom:8px;}
+.login-box p{color:#7fb3d3;font-size:13px;margin-bottom:24px;}
+.input{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid #2a5a8a;background:rgba(0,30,70,.8);color:#e8f4ff;font-family:'Exo 2',sans-serif;font-size:15px;outline:none;margin-bottom:12px;}
+.input:focus{border-color:#ffe81f;}
+.btn{background:#ffe81f;color:#000;border:none;border-radius:12px;padding:13px 28px;font-family:'Orbitron',monospace;font-size:13px;font-weight:700;cursor:pointer;width:100%;margin-top:4px;}
+.btn:active{transform:scale(.97);}
+.btn-sm{background:transparent;color:#7fb3d3;border:1.5px solid #2a5a8a;border-radius:8px;padding:8px 16px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;cursor:pointer;}
+.err{color:#ff6060;font-size:12px;margin-top:8px;min-height:18px;}
+
+/* DASHBOARD */
+#dashboard{display:none;}
+.dash-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px;}
+.stat-card{background:rgba(0,20,50,.8);border:1.5px solid #1a4a7a;border-radius:14px;padding:16px;text-align:center;}
+.stat-val{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:#ffe81f;margin-bottom:4px;}
+.stat-label{font-size:11px;color:#4a8aaa;text-transform:uppercase;letter-spacing:2px;}
+.stat-sub{font-size:11px;color:#7fb3d3;margin-top:4px;}
+.section-title{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:#ffe81f;letter-spacing:2px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #1a4a7a;}
+
+/* MODULE TABS */
+.module-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;}
+.mtab{padding:8px 14px;border-radius:8px;border:1.5px solid #2a5a8a;background:rgba(10,30,60,.8);color:#7fb3d3;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .2s;}
+.mtab.active{background:rgba(255,232,31,.12);border-color:#ffe81f;color:#ffe81f;}
+.mtab:hover{border-color:#4a8aaa;color:#aac8e0;}
+
+/* MODULE BADGE */
+.mod-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:.5px;}
+.mod-spelling{background:rgba(74,74,255,.2);color:#8888ff;}
+.mod-maths{background:rgba(255,136,0,.2);color:#ffaa44;}
+.mod-times{background:rgba(200,68,255,.2);color:#dd88ff;}
+.mod-reading{background:rgba(0,200,255,.2);color:#44ddff;}
+.mod-quiz{background:rgba(0,255,136,.2);color:#44ffaa;}
+
+/* CHART */
+.chart-wrap{background:rgba(0,20,50,.8);border:1.5px solid #1a4a7a;border-radius:14px;padding:20px;margin-bottom:24px;overflow-x:auto;}
+.chart{display:flex;align-items:flex-end;gap:6px;height:140px;min-width:300px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:28px;}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height .4s ease;min-height:4px;position:relative;cursor:pointer;}
+.bar:hover::after{content:attr(data-tip);position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:#ffe81f;color:#000;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;font-family:'Orbitron',monospace;}
+.bar-label{font-size:9px;color:#4a8aaa;text-align:center;white-space:nowrap;}
+.filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-btn{padding:7px 14px;border-radius:8px;border:1.5px solid #2a5a8a;background:rgba(10,30,60,.8);color:#7fb3d3;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;cursor:pointer;}
+.filter-btn.active{background:rgba(255,232,31,.12);border-color:#ffe81f;color:#ffe81f;}
+
+/* WORD GRID */
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:24px;}
+.word-card{background:rgba(0,20,50,.8);border:1.5px solid #1a4a7a;border-radius:10px;padding:12px;text-align:center;}
+.word-card .ww{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:#e8f4ff;margin-bottom:4px;}
+.word-card .ws{font-size:11px;color:#4a8aaa;}
+.word-card.trouble{border-color:#ff6060;}.word-card.trouble .ww{color:#ff8080;}
+.word-card.good{border-color:#4aff88;}.word-card.good .ww{color:#4aff88;}
+
+/* SESSIONS TABLE */
+.sessions-wrap{background:rgba(0,20,50,.8);border:1.5px solid #1a4a7a;border-radius:14px;padding:20px;margin-bottom:24px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{font-family:'Orbitron',monospace;font-size:9px;color:#4a8aaa;text-transform:uppercase;letter-spacing:1px;padding:8px 10px;text-align:left;border-bottom:1px solid #1a4a7a;}
+td{padding:9px 10px;border-bottom:1px solid rgba(26,74,122,.3);color:#c8e8ff;}
+tr:last-child td{border-bottom:none;}
+.score-pill{display:inline-block;padding:3px 10px;border-radius:6px;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;}
+.pill-gold{background:rgba(255,232,31,.15);color:#ffe81f;}
+.pill-green{background:rgba(74,255,136,.12);color:#4aff88;}
+.pill-blue{background:rgba(0,229,255,.12);color:#00e5ff;}
+.pill-grey{background:rgba(255,255,255,.08);color:#aac8e0;}
+
+/* MODULE BREAKDOWN */
+.module-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:24px;}
+.mod-card{background:rgba(0,20,50,.8);border:1.5px solid #1a4a7a;border-radius:12px;padding:14px;}
+.mod-card-label{font-family:'Orbitron',monospace;font-size:9px;color:#4a8aaa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;}
+.mod-card-val{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:#ffe81f;}
+.mod-card-sub{font-size:11px;color:#7fb3d3;margin-top:3px;}
+
+.loading{text-align:center;padding:40px;color:#4a8aaa;font-family:'Orbitron',monospace;font-size:12px;}
+.empty{text-align:center;padding:32px;color:#4a8aaa;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="wrap">
+  <div style="text-align:center;margin-bottom:8px">
+    <div class="title">⚡ JEDI ACADEMY</div>
+    <div class="subtitle">Parent Dashboard</div>
+  </div>
+  <div class="login-box">
+    <div class="big">🔐</div>
+    <h2>ADMIN ACCESS</h2>
+    <p>Enter your password to view George's progress across all modules</p>
+    <input class="input" type="password" id="pwInput" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn" onclick="doLogin()">ACCESS DASHBOARD</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="wrap">
+  <div class="dash-header">
+    <div>
+      <div class="title">⚡ JEDI ACADEMY</div>
+      <div class="subtitle">George's Progress Dashboard</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div id="lastRefresh" style="font-size:11px;color:#4a8aaa;"></div>
+      <button class="btn-sm" onclick="loadData()">↻ REFRESH</button>
+      <button class="btn-sm" onclick="logout()">LOG OUT</button>
+    </div>
+  </div>
+
+  <!-- OVERALL STATS -->
+  <div class="section-title">Overall stats</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Sessions played</div></div>
+    <div class="stat-card"><div class="stat-val" id="statAvg">—</div><div class="stat-label">Average score</div><div class="stat-sub">% across all modules</div></div>
+    <div class="stat-card"><div class="stat-val" id="statBest">—</div><div class="stat-label">Best session</div><div class="stat-sub" id="statBestMod"></div></div>
+    <div class="stat-card"><div class="stat-val" id="statStreak">—</div><div class="stat-label">Current streak</div><div class="stat-sub">days in a row</div></div>
+    <div class="stat-card"><div class="stat-val" id="statXP">—</div><div class="stat-label">Total XP</div><div class="stat-sub" id="statRank">—</div></div>
+  </div>
+
+  <!-- MODULE BREAKDOWN -->
+  <div class="section-title">Module breakdown</div>
+  <div class="module-breakdown" id="moduleBreakdown">
+    <div class="loading">Loading...</div>
+  </div>
+
+  <!-- SCORE HISTORY -->
+  <div class="section-title">Score history</div>
+
+  <!-- MODULE FILTER TABS -->
+  <div class="module-tabs">
+    <div class="mtab active" onclick="setModuleFilter('all',this)">ALL</div>
+    <div class="mtab" onclick="setModuleFilter('spelling',this)">✏️ SPELLING</div>
+    <div class="mtab" onclick="setModuleFilter('maths',this)">🧮 MATHS</div>
+    <div class="mtab" onclick="setModuleFilter('times',this)">⚡ TIMES</div>
+    <div class="mtab" onclick="setModuleFilter('reading',this)">📖 READING</div>
+    <div class="mtab" onclick="setModuleFilter('quiz',this)">🌍 QUIZ</div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setPeriodFilter('week',this)">THIS WEEK</button>
+    <button class="filter-btn" onclick="setPeriodFilter('month',this)">THIS MONTH</button>
+    <button class="filter-btn" onclick="setPeriodFilter('all',this)">ALL TIME</button>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart" id="chart"><div class="loading">Loading scores...</div></div>
+  </div>
+
+  <!-- SPELLING WORD BREAKDOWN (only visible when spelling filter active) -->
+  <div id="wordSection">
+    <div class="section-title">Spelling word breakdown</div>
+    <div class="word-grid" id="wordGrid"><div class="loading">Loading words...</div></div>
+  </div>
+
+  <!-- RECENT SESSIONS -->
+  <div class="section-title">Recent sessions</div>
+  <div class="sessions-wrap">
+    <table>
+      <thead>
+        <tr><th>Date &amp; Time</th><th>Module</th><th>Score</th><th>%</th><th>Mode / Table</th><th>Hints</th><th>Rank</th></tr>
+      </thead>
+      <tbody id="sessionsBody"><tr><td colspan="7" class="loading">Loading sessions...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://jzigcsxjrvzqsjzmdgxf.supabase.co';
+const SUPABASE_KEY='sb_publishable_IvawlrvmX58ifReoYrqTQw_NK0T4ZCd';
+const RANKS=[{min:90,label:'Jedi Master'},{min:70,label:'Jedi Knight'},{min:50,label:'Padawan'},{min:0,label:'Force Sensitive'}];
+const MODULE_LABELS={spelling:'Spelling',maths:'Maths',times:'Times Tables',reading:'Reading',quiz:'Topic Quiz'};
+const MODULE_COLORS={spelling:'#8888ff',maths:'#ffaa44',times:'#dd88ff',reading:'#44ddff',quiz:'#44ffaa'};
+
+let allSessions=[];
+let currentPeriod='week';
+let currentModule='all';
+
+function makeStars(){
+  const c=document.getElementById('stars');c.innerHTML='';
+  for(let i=0;i<55;i++){
+    const s=document.createElement('div');s.className='star';const sz=Math.random()*2.5+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    c.appendChild(s);
+  }
+}
+
+async function sha256(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function doLogin(){
+  const pw=document.getElementById('pwInput').value;
+  if(!pw){document.getElementById('loginErr').textContent='Please enter your password.';return;}
+  const hash=await sha256(pw);
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/admin_auth?select=password_hash&id=eq.1',{
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}
+    });
+    const data=await res.json();
+    if(data&&data[0]&&data[0].password_hash===hash){
+      sessionStorage.setItem('jedi_auth','1');
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('dashboard').style.display='block';
+      loadData();
+    }else{document.getElementById('loginErr').textContent='Incorrect password. Try again.';}
+  }catch(e){document.getElementById('loginErr').textContent='Connection error. Check your internet.';}
+}
+
+function logout(){
+  sessionStorage.removeItem('jedi_auth');
+  document.getElementById('loginScreen').style.display='block';
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('pwInput').value='';
+}
+
+async function loadData(){
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/sessions?select=*&player=eq.George&order=played_at.desc&limit=500',{
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}
+    });
+    allSessions=await res.json();
+    document.getElementById('lastRefresh').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    renderAll();
+  }catch(e){console.error(e);}
+}
+
+function setModuleFilter(mod,btn){
+  currentModule=mod;
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('wordSection').style.display=(mod==='spelling'||mod==='all')?'block':'none';
+  renderChart();
+  renderSessions();
+}
+function setPeriodFilter(p,btn){
+  currentPeriod=p;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderChart();
+}
+
+function filterByPeriod(sessions,period){
+  const now=new Date();
+  if(period==='week'){const s=new Date(now);s.setDate(now.getDate()-now.getDay());s.setHours(0,0,0,0);return sessions.filter(x=>new Date(x.played_at)>=s);}
+  if(period==='month'){const s=new Date(now.getFullYear(),now.getMonth(),1);return sessions.filter(x=>new Date(x.played_at)>=s);}
+  return sessions;
+}
+function filterByModule(sessions,mod){
+  if(mod==='all')return sessions;
+  return sessions.filter(s=>(s.module||'spelling')===mod);
+}
+function pct(s){return s.max_score?Math.round(s.score/s.max_score*100):Math.round(s.score);}
+function getRank(p){return RANKS.find(r=>p>=r.min)||RANKS[RANKS.length-1];}
+
+function renderAll(){renderStats();renderModuleBreakdown();renderChart();renderWordGrid();renderSessions();}
+
+function renderStats(){
+  const s=allSessions;
+  if(!s.length){['statTotal','statAvg','statBest','statStreak','statXP'].forEach(id=>document.getElementById(id).textContent='0');return;}
+  document.getElementById('statTotal').textContent=s.length;
+  const avgs=s.map(x=>pct(x));
+  document.getElementById('statAvg').textContent=Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length)+'%';
+  const best=s.reduce((a,b)=>pct(a)>=pct(b)?a:b);
+  document.getElementById('statBest').textContent=pct(best)+'%';
+  document.getElementById('statBestMod').textContent=MODULE_LABELS[best.module||'spelling']||'';
+  const days=new Set(s.map(x=>new Date(x.played_at).toDateString()));
+  let streak=0,d=new Date();
+  while(days.has(d.toDateString())){streak++;d.setDate(d.getDate()-1);}
+  document.getElementById('statStreak').textContent=streak;
+  const xp=s.reduce((a,b)=>a+(b.score*(b.module==='times'?5:10)),0);
+  document.getElementById('statXP').textContent=xp;
+  document.getElementById('statRank').textContent=getRank(xp/100).label;
+}
+
+function renderModuleBreakdown(){
+  const modules=['spelling','maths','times','reading','quiz'];
+  const container=document.getElementById('moduleBreakdown');
+  const html=modules.map(mod=>{
+    const ms=allSessions.filter(s=>(s.module||'spelling')===mod);
+    if(!ms.length) return `<div class="mod-card"><div class="mod-card-label">${MODULE_LABELS[mod]}</div><div class="mod-card-val" style="color:#2a5a8a">—</div><div class="mod-card-sub">No sessions yet</div></div>`;
+    const avg=Math.round(ms.map(s=>pct(s)).reduce((a,b)=>a+b,0)/ms.length);
+    const best=Math.max(...ms.map(s=>pct(s)));
+    const color=MODULE_COLORS[mod];
+    return `<div class="mod-card"><div class="mod-card-label">${MODULE_LABELS[mod]}</div><div class="mod-card-val" style="color:${color}">${avg}%</div><div class="mod-card-sub">Best: ${best}% · ${ms.length} session${ms.length!==1?'s':''}</div></div>`;
+  }).join('');
+  container.innerHTML=html;
+}
+
+function renderChart(){
+  const filtered=filterByModule(filterByPeriod(allSessions,currentPeriod),currentModule);
+  const chartEl=document.getElementById('chart');
+  if(!filtered.length){chartEl.innerHTML='<div class="empty">No sessions in this period yet.</div>';return;}
+  const byDate={};
+  filtered.forEach(s=>{
+    const d=new Date(s.played_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+    if(!byDate[d])byDate[d]=[];byDate[d].push({p:pct(s),mod:s.module||'spelling'});
+  });
+  const labels=Object.keys(byDate).slice(-20);
+  chartEl.innerHTML='';
+  labels.forEach(l=>{
+    const items=byDate[l];
+    const avg=Math.round(items.reduce((a,b)=>a+b.p,0)/items.length);
+    const dominantMod=items.reduce((a,b,_,arr)=>arr.filter(x=>x.mod===b.mod).length>arr.filter(x=>x.mod===a.mod).length?b:a,items[0]).mod;
+    const color=currentModule==='all'?MODULE_COLORS[dominantMod]||'#7fb3d3':(avg>=90?'#ffe81f':avg>=70?'#4aff88':avg>=50?'#00e5ff':'#7fb3d3');
+    const h=Math.round((avg/100)*120)+4;
+    const col=document.createElement('div');col.className='bar-col';
+    col.innerHTML=`<div class="bar" style="height:${h}px;background:${color}" data-tip="${avg}%"></div><div class="bar-label">${l}</div>`;
+    chartEl.appendChild(col);
+  });
+}
+
+function renderWordGrid(){
+  const grid=document.getElementById('wordGrid');
+  const spellSessions=allSessions.filter(s=>(s.module||'spelling')==='spelling');
+  if(!spellSessions.length){grid.innerHTML='<div class="empty">No spelling sessions yet.</div>';return;}
+  const wordStats={};
+  spellSessions.forEach(s=>{
+    if(!s.words_data)return;
+    const wd=typeof s.words_data==='string'?JSON.parse(s.words_data):s.words_data;
+    wd.forEach(w=>{
+      if(!wordStats[w.word])wordStats[w.word]={attempts:0,perfect:0,hints:0};
+      wordStats[w.word].attempts++;
+      if(w.hints===0)wordStats[w.word].perfect++;
+      wordStats[w.word].hints+=w.hints||0;
+    });
+  });
+  grid.innerHTML='';
+  Object.entries(wordStats).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([word,stats])=>{
+    const pp=Math.round(stats.perfect/stats.attempts*100);
+    const cls=pp>=80?'good':pp<50?'trouble':'';
+    const card=document.createElement('div');card.className='word-card '+cls;
+    card.innerHTML=`<div class="ww">${word}</div><div class="ws">Perfect: ${pp}% (${stats.attempts})</div><div class="ws">Hints: ${stats.hints}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderSessions(){
+  const tbody=document.getElementById('sessionsBody');
+  const filtered=filterByModule(allSessions,currentModule);
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="7" class="empty">No sessions yet for this module.</td></tr>`;return;}
+  const recent=filtered.slice(0,40);
+  tbody.innerHTML=recent.map(s=>{
+    const dt=new Date(s.played_at);
+    const date=dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    const time=dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const p=pct(s);
+    const rank=getRank(p);
+    const pillCls=p>=90?'pill-gold':p>=70?'pill-green':p>=50?'pill-blue':'pill-grey';
+    const mod=s.module||'spelling';
+    const modCls='mod-'+mod;
+    const modeLabel=s.mode==='hard'?'Hard Mode':s.mode==='scramble'?'Unscramble':s.mode==='times'?'×'+s.score:s.mode||mod;
+    return `<tr>
+      <td>${date}<br><span style="font-size:10px;color:#4a8aaa">${time}</span></td>
+      <td><span class="mod-badge ${modCls}">${MODULE_LABELS[mod]||mod}</span></td>
+      <td><span class="score-pill ${pillCls}">${s.score}/${s.max_score||100}</span></td>
+      <td style="color:#7fb3d3">${p}%</td>
+      <td style="font-size:12px;color:#7fb3d3">${modeLabel}</td>
+      <td style="font-size:12px;color:#7fb3d3">${s.hints_used||0}</td>
+      <td style="font-size:12px">${rank.label}</td>
+    </tr>`;
+  }).join('');
+}
+
+if(sessionStorage.getItem('jedi_auth')==='1'){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  loadData();
+}
+makeStars();
+</script>
+</body>
+</html>
